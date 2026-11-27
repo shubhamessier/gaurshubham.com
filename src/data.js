@@ -151,24 +151,28 @@ export const openSource = [
   {
     title: "Orca Whirlpools",
     pr: "PR #1307",
+    href: "https://github.com/orca-so/whirlpools/pull/1307",
     desc: "Fixed a transaction-batching bug in harvestAllPosition where the trailing instruction batch was never flushed, causing zero transactions to be sent for small harvests and silently dropping the final batch for larger ones in Orca's concentrated liquidity AMM on Solana.",
     tags: ["TypeScript", "Solana", "AMM", "DeFi"],
   },
   {
     title: "QuantLib",
     pr: "PR #2411",
+    href: "https://github.com/lballabio/QuantLib/pull/2411",
     desc: "Implemented fair spread computation for FloatFloatSwap in the industry-standard quantitative finance library used across global investment banks.",
     tags: ["C++", "Quantitative Finance", "Open Source"],
   },
   {
     title: "Marginfi-v2",
     pr: "PR #583",
+    href: "https://github.com/mrgnlabs/marginfi-v2/pull/583",
     desc: "Exposed share amount on LendingAccountDeposit/Withdraw/Borrow/Repay events across all 12 event construction sites in mrgnlabs' lending protocol, enabling indexers to reconstruct share-based balances from event history without re-deriving cumulative share price or polling on-chain state.",
     tags: ["Rust", "Solana", "DeFi"],
   },
   {
     title: "Jito-Solana",
     pr: "PR #1438",
+    href: "https://github.com/jito-labs/jito-solana/pull/1438",
     desc: "Ported EntryBytesBudget to normal and bundle consumers in Jito's MEV-enabled Solana validator powering majority of network stake.",
     tags: ["Rust", "Solana", "MEV", "Validator"],
   },
@@ -241,7 +245,7 @@ export const personal = {
     },
     {
       no: "05",
-      title: "Movement",
+      title: "I like living alone.",
       body: [
         "Wait, what? The answer is simple: I don't like limiting myself to specific outcomes and possibilities and settling early in life. I've always wanted to work on different technologies, learn something new every day, change cities, learn about cultures, people, and live life to its meaning to me which is \"change\". It's better to mould life, see its true meaning, and live up to it than to accept what's given by default.",
         "The core of a man's spirit comes from new experiences. I live by this thought, and I try to implement it in my life by trying to go beyond my comfort zone and do things without delving into the spiral of thoughts and possibilities.",

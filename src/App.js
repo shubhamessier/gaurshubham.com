@@ -1,6 +1,6 @@
-import { useState, useRef, useLayoutEffect } from "react";
+import { useState, useRef, useLayoutEffect, useEffect } from "react";
 import "@/App.css";
-import { motion, useInView } from "framer-motion";
+import Lenis from "lenis";
 import { Toaster, toast } from "sonner";
 import SitePet from "@/SitePet";
 import {
@@ -28,30 +28,11 @@ const poke = (topic) => {
   window.dispatchEvent(new CustomEvent("sitepet:react", { detail: { topic } }));
 };
 
-/* Fade-and-rise reveal on scroll */
-const Reveal = ({ children, delay = 0, className = "" }) => {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-10% 0px -10% 0px" });
-  return (
-    <motion.div
-      ref={ref}
-      className={className}
-      initial={{ opacity: 0, y: 18 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
-    >
-      {children}
-    </motion.div>
-  );
-};
-
-/* Section with large heading placed above the content */
+/* Clean single-column section */
 const Section = ({ id, title, children }) => (
   <section id={id} className="section">
     <div className="wrap">
-      <Reveal>
-        <h2 className="section-heading">{title}</h2>
-      </Reveal>
+      <h2 className="section-heading">{title}</h2>
       <div className="section-body">{children}</div>
     </div>
   </section>
@@ -76,8 +57,8 @@ const Hero = () => {
       const triggerBottom = trigger.getBoundingClientRect().bottom;
       const contentHeight = triggerBottom - heroTop;
       const viewportHeight = window.innerHeight - 60; // minus sticky nav height
-      const pad = Math.max(0, (viewportHeight - contentHeight) / 2);
-      hero.style.paddingTop = `${pad}px`;
+      const pad = Math.max(28, (viewportHeight - contentHeight) / 2);
+      hero.style.paddingTop = `${Math.round(pad)}px`;
     };
 
     compute();
@@ -88,37 +69,47 @@ const Hero = () => {
   return (
     <header className="hero" ref={heroRef}>
       <div className="wrap">
-        <h1 className="hero-title" data-testid="hero-heading">
+        <h1 className="hero-title hero-enter hero-enter-1" data-testid="hero-heading">
           <span className="hero-title-line">Hey, I&apos;m Shubham.</span>
           <span className="hero-title-thesis">
-            <em>I study markets &amp; the systems beneath them.</em>
+            <em>I build systems that move internet capital markets.</em>
           </span>
         </h1>
-        <p className="hero-sub">
+        <p className="hero-sub hero-enter hero-enter-2">
           Researching execution systems, market microstructure, and on-chain
           infrastructure, and building the open-source tools beneath them.
         </p>
 
-        <div className="hero-cta">
-          <a href="#research" className="btn btn-solid" data-testid="hero-cta-research" onClick={() => poke("research")}>
-            View Research <span className="arrow">&rarr;</span>
+        <div className="hero-cta hero-enter hero-enter-3">
+          <a
+            href="#research"
+            className="btn btn-solid"
+            data-testid="hero-cta-research"
+            onClick={() => poke("research")}
+          >
+            View Research <span className="arrow" aria-hidden="true">&rarr;</span>
           </a>
-          <a href="#work" className="btn" data-testid="hero-cta-work" onClick={() => poke("work")}>
-            Selected Work <span className="arrow">&rarr;</span>
+          <a
+            href="#work"
+            className="btn btn-ghost"
+            data-testid="hero-cta-work"
+            onClick={() => poke("work")}
+          >
+            Selected Work <span className="arrow" aria-hidden="true">&rarr;</span>
           </a>
           <a
             href="https://github.com/shubhamessier"
             target="_blank"
             rel="noreferrer"
-            className="btn"
+            className="btn btn-ghost"
             data-testid="hero-cta-github"
             onClick={() => poke("github")}
           >
-            GitHub <span className="arrow">&rarr;</span>
+            GitHub <span className="arrow arrow-ext" aria-hidden="true">&#8599;</span>
           </a>
         </div>
 
-        <div className="hero-panel">
+        <div className="hero-panel hero-enter hero-enter-4">
           <div className="fact">
             <div className="fact-label">Currently</div>
             <div className="fact-value">
@@ -132,11 +123,13 @@ const Hero = () => {
           </div>
         </div>
 
-        <div className="hero-profile">
+        <div className="hero-profile hero-enter hero-enter-5">
           <p className="lead">{about}</p>
         </div>
 
-        <LongerStory />
+        <div className="hero-enter hero-enter-5">
+          <LongerStory />
+        </div>
       </div>
     </header>
   );
@@ -153,11 +146,20 @@ const LongerStory = () => {
     <div id="life" className="longer-story">
       <Collapsible open={open} onOpenChange={handleOpenChange} className="disclosure">
         <CollapsibleTrigger asChild>
-          <button className="disclosure-trigger" data-testid="personal-toggle">
+          <button
+            type="button"
+            className="disclosure-trigger"
+            data-testid="personal-toggle"
+          >
             <span className="disclosure-title">
               {open ? "The longer story" : "Read the longer story"}
             </span>
-            <span className="disclosure-sign">{open ? "-" : "+"}</span>
+            <span
+              className={`disclosure-sign${open ? " is-open" : ""}`}
+              aria-hidden="true"
+            >
+              +
+            </span>
           </button>
         </CollapsibleTrigger>
         <CollapsibleContent className="collapsible-content">
@@ -180,7 +182,7 @@ const LongerStory = () => {
 
             <div className="chapter">
               <h3>Timeline</h3>
-              <div style={{ marginTop: 8 }}>
+              <div className="timeline-list">
                 {personal.timeline.map((t, i) => (
                   <div className="tl-row" key={i}>
                     <div className="tl-year">{t.year}</div>
@@ -222,7 +224,7 @@ const LongerStory = () => {
                       <span className={`life-item${c.visited ? " life-item-visited" : ""}`} key={i}>
                         <span className="life-mark" aria-hidden="true">{c.flag}</span>
                         {c.name}
-                        {c.visited && <span className="life-check" title="Already visited">✓</span>}
+                        {c.visited && <span className="life-check" title="Already visited">&#10003;</span>}
                       </span>
                     ))}
                   </div>
@@ -237,12 +239,57 @@ const LongerStory = () => {
 };
 
 export default function App() {
-  const copy = (text, label, preview) => {
+  const [scrolled, setScrolled] = useState(false);
+  const [copiedKey, setCopiedKey] = useState(null);
+  const copyTimerRef = useRef(null);
+
+  useEffect(() => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) return undefined;
+
+    const lenis = new Lenis({
+      autoRaf: true,
+      lerp: 0.105,
+      smoothWheel: true,
+      wheelMultiplier: 0.95,
+      touchMultiplier: 1,
+      anchors: {
+        offset: -68,
+        duration: 1.05,
+      },
+    });
+
+    return () => {
+      lenis.destroy();
+    };
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 12);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  const copy = (text, label, key, preview) => {
     try {
       navigator.clipboard?.writeText(text).catch(() => {});
     } catch (e) {
       /* clipboard unavailable */
     }
+    setCopiedKey(key);
+    if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopiedKey(null);
+    }, 1800);
     toast(`${label} copied`, { description: preview ?? text });
   };
 
@@ -250,9 +297,9 @@ export default function App() {
     <div className="site">
       <Toaster position="bottom-right" />
 
-      <nav className="nav">
+      <nav className={`nav${scrolled ? " nav-scrolled" : ""}`} aria-label="Primary">
         <div className="wrap nav-inner">
-          <a href="#top" className="nav-name" data-testid="nav-home">
+          <a href="#top" className="nav-name" data-testid="nav-home" aria-label="Shubham Gaur Home">
             <b>SG</b>
           </a>
           <div className="nav-links">
@@ -269,18 +316,18 @@ export default function App() {
         <Hero />
       </div>
 
-      {/* Experience */}
-      <Section id="work" title="Work">
-        {experience.map((e, i) => (
-          <Reveal key={i} delay={i * 0.04}>
-            <div className="entry" data-testid={`experience-${i}`}>
+      <main>
+        {/* Experience */}
+        <Section id="work" title="Work">
+          {experience.map((e, i) => (
+            <div className="entry" key={i} data-testid={`experience-${i}`}>
               <div className="entry-head">
                 <div className="entry-title">
                   <span className="entry-role">{e.role}</span>
                   <span className="entry-company">{e.company}</span>
                 </div>
                 <div className="entry-when">
-                  {e.period} · {e.place}
+                  {e.period} &middot; {e.place}
                 </div>
               </div>
               <ul className="entry-points">
@@ -289,15 +336,13 @@ export default function App() {
                 ))}
               </ul>
             </div>
-          </Reveal>
-        ))}
-      </Section>
+          ))}
+        </Section>
 
-      {/* Selected Projects */}
-      <Section id="research" title="Selected Projects">
-        {projects.map((p, i) => (
-          <Reveal key={i} delay={i * 0.04}>
-            <div className="work-item" data-testid={`project-${i}`}>
+        {/* Selected Projects */}
+        <Section id="research" title="Selected Projects">
+          {projects.map((p, i) => (
+            <div className="work-item" key={i} data-testid={`project-${i}`}>
               <div className="work-title">
                 {p.href ? (
                   <a
@@ -306,7 +351,8 @@ export default function App() {
                     rel="noreferrer"
                     className="work-link"
                   >
-                    {p.title}
+                    <span className="work-link-text">{p.title}</span>
+                    <span className="ext-glyph" aria-hidden="true">&#8599;</span>
                   </a>
                 ) : (
                   <span>{p.title}</span>
@@ -320,18 +366,39 @@ export default function App() {
                 ))}
               </div>
             </div>
-          </Reveal>
-        ))}
-      </Section>
+          ))}
+        </Section>
 
-      {/* Open Source */}
-      <Section id="open-source" title="Open Source">
-        {openSource.map((p, i) => (
-          <Reveal key={i} delay={i * 0.04}>
-            <div className="work-item" data-testid={`oss-${i}`}>
+        {/* Open Source */}
+        <Section id="open-source" title="Open Source">
+          {openSource.map((p, i) => (
+            <div className="work-item" key={i} data-testid={`oss-${i}`}>
               <div className="work-title">
-                <span>{p.title}</span>
-                <span className="work-ref">{p.pr}</span>
+                {p.href ? (
+                  <a
+                    href={p.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="work-link"
+                  >
+                    <span className="work-link-text">{p.title}</span>
+                    <span className="ext-glyph" aria-hidden="true">&#8599;</span>
+                  </a>
+                ) : (
+                  <span>{p.title}</span>
+                )}
+                {p.href ? (
+                  <a
+                    href={p.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="work-ref work-ref-link"
+                  >
+                    {p.pr}
+                  </a>
+                ) : (
+                  <span className="work-ref">{p.pr}</span>
+                )}
               </div>
               <p className="work-desc">{p.desc}</p>
               <div className="tags">
@@ -340,26 +407,22 @@ export default function App() {
                 ))}
               </div>
             </div>
-          </Reveal>
-        ))}
-      </Section>
+          ))}
+        </Section>
 
-      {/* Skills */}
-      <Section id="skills" title="Skills">
-        {skills.map((s, i) => (
-          <Reveal key={i} delay={i * 0.03}>
-            <div className="skill-row">
+        {/* Skills */}
+        <Section id="skills" title="Skills">
+          {skills.map((s, i) => (
+            <div className="skill-row" key={i}>
               <div className="skill-group">{s.group}</div>
               <div className="skill-items">{s.items}</div>
             </div>
-          </Reveal>
-        ))}
-      </Section>
+          ))}
+        </Section>
 
-      {/* Education */}
-      <Section id="education" title="Education">
-        <Reveal>
-          <div className="entry" style={{ borderTop: "none", paddingTop: 0 }}>
+        {/* Education */}
+        <Section id="education" title="Education">
+          <div className="entry entry-first">
             <div className="entry-head">
               <div className="entry-title">
                 <span className="entry-role">{education.school}</span>
@@ -368,48 +431,62 @@ export default function App() {
               <div className="entry-when">{education.period}</div>
             </div>
           </div>
-          <div style={{ marginTop: 20 }}>
-            <div className="micro-label" style={{ marginBottom: 12 }}>Achievements</div>
-            <ul className="entry-points" style={{ marginTop: 0 }}>
+          <div className="education-achievements">
+            <div className="micro-label">Achievements</div>
+            <ul className="entry-points">
               {education.achievements.map((a, i) => (
                 <li key={i}>{a}</li>
               ))}
             </ul>
           </div>
-        </Reveal>
-      </Section>
+        </Section>
 
-      {/* Contact */}
-      <Section id="contact" title="Let's work together">
-        <Reveal>
+        {/* Contact */}
+        <Section id="contact" title="Let's work together">
           <p className="lead">{contactClosing}</p>
 
-          <div className="connect-list" style={{ marginTop: 40 }}>
+          <div className="connect-list">
             {connect.map((c, i) => (
               <a
                 key={i}
                 href={c.href}
                 target={c.href.startsWith("http") ? "_blank" : undefined}
-                rel="noreferrer"
+                rel={c.href.startsWith("http") ? "noreferrer" : undefined}
                 className="connect-row"
                 data-testid={`connect-${c.label.toLowerCase()}`}
               >
                 <span className="connect-label">{c.label}</span>
-                <span className="connect-value">{c.value}</span>
+                <span className="connect-value">
+                  <span>{c.value}</span>
+                  <span className="connect-arrow" aria-hidden="true">
+                    {c.href.startsWith("http") ? "\u2197" : "\u2192"}
+                  </span>
+                </span>
               </a>
             ))}
           </div>
 
           <div className="actions">
             <button
-              className="btn btn-solid"
+              type="button"
+              className="btn btn-solid btn-morph"
               data-testid="copy-email-btn"
               onClick={() => {
-                copy(profile.email, "Email");
+                copy(profile.email, "Email", "email");
                 poke("email");
               }}
             >
-              Copy Email
+              <span
+                className={`btn-state${copiedKey === "email" ? " is-hidden" : ""}`}
+              >
+                Copy Email
+              </span>
+              <span
+                className={`btn-state btn-state-alt${copiedKey === "email" ? " is-active" : ""}`}
+                aria-hidden={copiedKey !== "email"}
+              >
+                &#10003; Copied
+              </span>
             </button>
             <a
               className="btn"
@@ -422,26 +499,38 @@ export default function App() {
               Schedule a Meeting
             </a>
             <button
-              className="btn"
+              type="button"
+              className="btn btn-morph"
               data-testid="copy-pgp-btn"
               onClick={() => {
                 copy(
                   profile.pgpPublicKey,
                   "PGP key",
+                  "pgp",
                   "Shubham Gaur <shubham.gaur7116@gmail.com>",
                 );
                 poke("pgp");
               }}
             >
-              Copy PGP Key
+              <span
+                className={`btn-state${copiedKey === "pgp" ? " is-hidden" : ""}`}
+              >
+                Copy PGP Key
+              </span>
+              <span
+                className={`btn-state btn-state-alt${copiedKey === "pgp" ? " is-active" : ""}`}
+                aria-hidden={copiedKey !== "pgp"}
+              >
+                &#10003; Key Copied
+              </span>
             </button>
           </div>
-        </Reveal>
-      </Section>
+        </Section>
+      </main>
 
       <footer className="footer">
         <div className="wrap">
-          <p>© 2026 Shubham Gaur, There&apos;s always something more..</p>
+          <p>&copy; 2026 Shubham Gaur, There&apos;s always something more..</p>
         </div>
       </footer>
       {SHOW_SITE_PET && <SitePet />}
