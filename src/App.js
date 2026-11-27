@@ -1,4 +1,4 @@
-import { useState, useRef, useLayoutEffect, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import "@/App.css";
 import Lenis from "lenis";
 import { Toaster, toast } from "sonner";
@@ -38,102 +38,73 @@ const Section = ({ id, title, children }) => (
   </section>
 );
 
-const Hero = () => {
-  const heroRef = useRef(null);
+const Hero = () => (
+  <header className="hero">
+    <div className="wrap">
+      <h1 className="hero-title hero-enter hero-enter-1" data-testid="hero-heading">
+        <span className="hero-title-line">Hey, I&apos;m Shubham.</span>
+        <span className="hero-title-thesis">
+          <em>I build systems that move internet capital markets.</em>
+        </span>
+      </h1>
+      <p className="hero-sub hero-enter hero-enter-2">
+        Researching execution systems, market microstructure, and on-chain
+        infrastructure, and building the open-source tools beneath them.
+      </p>
 
-  // Centers the hero block within the viewport once, on load/resize, by
-  // measuring only up to the "read the longer story" trigger - never the
-  // collapsible content - so opening the story can't recompute (and shift)
-  // this padding.
-  useLayoutEffect(() => {
-    const hero = heroRef.current;
-    if (!hero) return;
-    const trigger = hero.querySelector('[data-testid="personal-toggle"]');
-    if (!trigger) return;
+      <div className="hero-cta hero-enter hero-enter-3">
+        <a
+          href="#research"
+          className="btn btn-solid"
+          data-testid="hero-cta-research"
+          onClick={() => poke("research")}
+        >
+          View Research <span className="arrow" aria-hidden="true">&rarr;</span>
+        </a>
+        <a
+          href="#work"
+          className="btn btn-ghost"
+          data-testid="hero-cta-work"
+          onClick={() => poke("work")}
+        >
+          Selected Work <span className="arrow" aria-hidden="true">&rarr;</span>
+        </a>
+        <a
+          href="https://github.com/shubhamessier"
+          target="_blank"
+          rel="noreferrer"
+          className="btn btn-ghost"
+          data-testid="hero-cta-github"
+          onClick={() => poke("github")}
+        >
+          GitHub <span className="arrow arrow-ext" aria-hidden="true">&#8599;</span>
+        </a>
+      </div>
 
-    const compute = () => {
-      hero.style.paddingTop = "0px";
-      const heroTop = hero.getBoundingClientRect().top;
-      const triggerBottom = trigger.getBoundingClientRect().bottom;
-      const contentHeight = triggerBottom - heroTop;
-      const viewportHeight = window.innerHeight - 60; // minus sticky nav height
-      const pad = Math.max(28, (viewportHeight - contentHeight) / 2);
-      hero.style.paddingTop = `${Math.round(pad)}px`;
-    };
-
-    compute();
-    window.addEventListener("resize", compute);
-    return () => window.removeEventListener("resize", compute);
-  }, []);
-
-  return (
-    <header className="hero" ref={heroRef}>
-      <div className="wrap">
-        <h1 className="hero-title hero-enter hero-enter-1" data-testid="hero-heading">
-          <span className="hero-title-line">Hey, I&apos;m Shubham.</span>
-          <span className="hero-title-thesis">
-            <em>I build systems that move internet capital markets.</em>
-          </span>
-        </h1>
-        <p className="hero-sub hero-enter hero-enter-2">
-          Researching execution systems, market microstructure, and on-chain
-          infrastructure, and building the open-source tools beneath them.
-        </p>
-
-        <div className="hero-cta hero-enter hero-enter-3">
-          <a
-            href="#research"
-            className="btn btn-solid"
-            data-testid="hero-cta-research"
-            onClick={() => poke("research")}
-          >
-            View Research <span className="arrow" aria-hidden="true">&rarr;</span>
-          </a>
-          <a
-            href="#work"
-            className="btn btn-ghost"
-            data-testid="hero-cta-work"
-            onClick={() => poke("work")}
-          >
-            Selected Work <span className="arrow" aria-hidden="true">&rarr;</span>
-          </a>
-          <a
-            href="https://github.com/shubhamessier"
-            target="_blank"
-            rel="noreferrer"
-            className="btn btn-ghost"
-            data-testid="hero-cta-github"
-            onClick={() => poke("github")}
-          >
-            GitHub <span className="arrow arrow-ext" aria-hidden="true">&#8599;</span>
-          </a>
-        </div>
-
-        <div className="hero-panel hero-enter hero-enter-4">
-          <div className="fact">
-            <div className="fact-label">Currently</div>
-            <div className="fact-value">
-              <span className="status-dot" aria-hidden="true" />
-              Open to quant &amp; research roles
-            </div>
-          </div>
-          <div className="fact">
-            <div className="fact-label">Focus</div>
-            <div className="fact-value">Execution &middot; MEV &middot; Microstructure</div>
+      <div className="hero-panel hero-enter hero-enter-4">
+        <div className="fact">
+          <div className="fact-label">Currently</div>
+          <div className="fact-value">
+            <span className="status-dot" aria-hidden="true" />
+            Open to quant &amp; research roles
           </div>
         </div>
-
-        <div className="hero-profile hero-enter hero-enter-5">
-          <p className="lead">{about}</p>
-        </div>
-
-        <div className="hero-enter hero-enter-5">
-          <LongerStory />
+        <div className="fact">
+          <div className="fact-label">Focus</div>
+          <div className="fact-value">Execution &middot; MEV &middot; Microstructure</div>
         </div>
       </div>
-    </header>
-  );
-};
+
+      <div className="hero-profile hero-enter hero-enter-5">
+        <p className="lead">{about}</p>
+      </div>
+
+      <div className="hero-enter hero-enter-5">
+        <LongerStory />
+      </div>
+    </div>
+  </header>
+);
 
 /* Collapsible long-form bio - lives inside Profile, not its own section */
 const LongerStory = () => {

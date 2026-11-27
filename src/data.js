@@ -61,7 +61,7 @@ C6zD8tk=
 };
 
 export const about =
-  "Quantitative Researcher specializing in Solana market microstructure, execution systems, and on-chain data analysis. Experienced in developing quantitative models, optimizing transaction execution, designing incentive mechanisms, and extracting market intelligence from large-scale blockchain datasets. Active contributor to open-source DeFi, MEV, and quantitative finance infrastructure.";
+  "I research markets across digital assets, energy, and emerging financial instruments. My work spans MEV, arbitrage, perpetuals, and compute markets, with a focus on market structure, pricing, liquidity, and execution. I combine quantitative analysis with systems engineering to understand inefficiencies and build tools to act on them.";
 
 export const experience = [
   {

@@ -229,15 +229,14 @@ html.lenis body {
 .hero {
   display: block;
   box-sizing: border-box;
-  min-height: calc(100vh - 60px);
-  padding: 0 0 32px;
+  padding: clamp(64px, 11vh, 116px) 0 44px;
   margin: 0;
 }
 .hero-title {
   font-family: var(--font-heading);
   font-weight: 500;
   font-optical-sizing: auto;
-  font-size: clamp(1.75rem, 4.2vw, 2.375rem);
+  font-size: clamp(1.625rem, 3.8vw, 2.25rem);
   line-height: 1.18;
   letter-spacing: -0.032em;
   margin: 0;
@@ -1065,8 +1064,21 @@ html.lenis body {
 
 /* Responsive Breakpoints */
 @media (max-width: 720px) {
+  .site {
+    font-size: 0.875rem;
+  }
+  .hero {
+    padding: 56px 0 32px;
+  }
+  .hero-sub,
+  .lead {
+    font-size: 0.875rem;
+  }
   .section {
     padding: 40px 0;
+  }
+  .section-heading {
+    margin-bottom: 24px;
   }
   .skill-row {
     grid-template-columns: 1fr;
@@ -1085,6 +1097,16 @@ html.lenis body {
 }
 
 @media (max-width: 520px) {
+  .hero {
+    padding: 44px 0 24px;
+  }
+  .hero-title {
+    font-size: clamp(1.5rem, 6.2vw, 1.85rem);
+    line-height: 1.2;
+  }
+  .nav-inner {
+    height: 54px;
+  }
   .nav-links {
     gap: 14px;
   }
@@ -1095,16 +1117,25 @@ html.lenis body {
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
+    margin-top: 22px;
   }
   .hero-panel {
     flex-direction: column;
     gap: 16px;
+    margin-top: 28px;
+  }
+  .hero-profile {
+    margin-top: 28px;
   }
   .entry-head,
   .work-title {
     flex-direction: column;
     align-items: flex-start;
     gap: 4px;
+  }
+  .entry-when,
+  .work-ref {
+    white-space: normal;
   }
   .connect-row {
     flex-direction: column;
@@ -1113,8 +1144,33 @@ html.lenis body {
   }
   .connect-value {
     text-align: left;
+    white-space: normal;
+    word-break: break-word;
+  }
+  .life-item {
+    white-space: normal;
+  }
+  .tl-row {
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 12px;
   }
   .site-pet-box {
     max-width: 150px;
+  }
+}
+
+@media (max-width: 380px) {
+  .wrap {
+    padding: 0 16px;
+  }
+  .hero-title {
+    font-size: 1.425rem;
+  }
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .actions .btn {
+    width: 100%;
   }
 }
