@@ -335,10 +335,10 @@ html.lenis body {
 .nav-link {
   font-family: var(--font-sans);
   font-size: 0.6875rem;
-  font-weight: 400;
+  font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--ink-soft);
   text-decoration: none;
   padding: 6px 0;
   position: relative;
