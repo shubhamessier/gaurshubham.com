@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import "@/App.css";
 import Lenis from "lenis";
 import { Toaster, toast } from "sonner";
@@ -28,12 +28,62 @@ const poke = (topic) => {
   window.dispatchEvent(new CustomEvent("sitepet:react", { detail: { topic } }));
 };
 
+const getInitialTheme = () => {
+  try {
+    const saved = window.localStorage.getItem("sg-theme");
+    if (saved === "dark" || saved === "light") return saved;
+  } catch (e) {
+    /* localStorage unavailable */
+  }
+  return "light";
+};
+
+const renderBullet = (text) => {
+  const colonIdx = text.indexOf(":");
+  if (colonIdx > 0 && colonIdx < 36) {
+    return (
+      <>
+        <strong className="bullet-lead">{text.slice(0, colonIdx + 1)}</strong>
+        {text.slice(colonIdx + 1)}
+      </>
+    );
+  }
+  return text;
+};
+
+/* Layered CSS progressive blur masks at top and bottom of viewport */
+const ProgressiveEdgeBlur = ({ scrolled }) => (
+  <>
+    <div
+      className={`gradient-blur gradient-blur-top${scrolled ? " is-active" : ""}`}
+      aria-hidden="true"
+    >
+      <div />
+      <div />
+      <div />
+      <div />
+      <div />
+      <div />
+    </div>
+    <div className="gradient-blur gradient-blur-bottom" aria-hidden="true">
+      <div />
+      <div />
+      <div />
+      <div />
+      <div />
+      <div />
+    </div>
+  </>
+);
+
 /* Clean single-column section */
-const Section = ({ id, title, children }) => (
+const Section = ({ id, title, children, bodyClassName = "" }) => (
   <section id={id} className="section">
     <div className="wrap">
       <h2 className="section-heading">{title}</h2>
-      <div className="section-body">{children}</div>
+      <div className={`section-body${bodyClassName ? ` ${bodyClassName}` : ""}`}>
+        {children}
+      </div>
     </div>
   </section>
 );
@@ -212,7 +262,217 @@ const LongerStory = () => {
 export default function App() {
   const [scrolled, setScrolled] = useState(false);
   const [copiedKey, setCopiedKey] = useState(null);
+  const [theme, setTheme] = useState(getInitialTheme);
+  const themeRef = useRef(theme);
+  const viewTransitionRef = useRef(null);
   const copyTimerRef = useRef(null);
+
+  const applyThemeDom = useCallback((nextTheme) => {
+    const root = document.documentElement;
+    root.classList.add("theme-switching");
+    root.setAttribute("data-theme", nextTheme);
+    if (nextTheme === "dark") {
+      root.classList.add("dark");
+    } else {
+      root.classList.remove("dark");
+    }
+    // Force style flush before restoring transitions so colors never smear
+    void root.offsetHeight;
+    window.requestAnimationFrame(() => {
+      root.classList.remove("theme-switching");
+    });
+  }, []);
+
+  useEffect(() => {
+    themeRef.current = theme;
+    applyThemeDom(theme);
+    try {
+      window.localStorage.setItem("sg-theme", theme);
+    } catch (e) {
+      /* localStorage unavailable */
+    }
+  }, [theme, applyThemeDom]);
+
+  const notify = useCallback((title, detail, toastId = "sg-toast") => {
+    toast.custom(
+      (t) => (
+        <div
+          className="sg-toast"
+          role="status"
+          onClick={() => toast.dismiss(t)}
+        >
+          <span className="sg-toast-icon" aria-hidden="true">
+            <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
+              <path
+                d="M2.25 6.25L4.75 8.75L9.75 3.5"
+                stroke="currentColor"
+                strokeWidth="1.65"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </span>
+          <div className="sg-toast-body">
+            <span className="sg-toast-title">{title}</span>
+            {detail && <span className="sg-toast-detail">{detail}</span>}
+          </div>
+        </div>
+      ),
+      { id: toastId, duration: 2400 },
+    );
+  }, []);
+
+  const toggleTheme = useCallback(
+    (originEvent) => {
+      const next = themeRef.current === "dark" ? "light" : "dark";
+      themeRef.current = next;
+
+      notify(
+        next === "dark" ? "Dark theme" : "Light theme",
+        "Press T to toggle",
+        "theme-toast",
+      );
+
+      // If a view transition is already in flight, skip it and swap immediately
+      // so rapid T presses or key-repeat never stack overlapping GPU snapshots
+      // or throw AbortError / InvalidStateError on ::view-transition-new(root).
+      if (viewTransitionRef.current) {
+        try {
+          viewTransitionRef.current.skipTransition();
+        } catch (e) {
+          /* ignore */
+        }
+        viewTransitionRef.current = null;
+        applyThemeDom(next);
+        setTheme(next);
+        return;
+      }
+
+      const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+
+      if (
+        !reduceMotion &&
+        typeof document.startViewTransition === "function"
+      ) {
+        const x =
+          originEvent && typeof originEvent.clientX === "number"
+            ? originEvent.clientX
+            : window.innerWidth / 2;
+        const y =
+          originEvent && typeof originEvent.clientY === "number"
+            ? originEvent.clientY
+            : 28;
+        const endRadius = Math.hypot(
+          Math.max(x, window.innerWidth - x),
+          Math.max(y, window.innerHeight - y),
+        );
+
+        let transition;
+        try {
+          transition = document.startViewTransition(() => {
+            applyThemeDom(next);
+            setTheme(next);
+          });
+        } catch (e) {
+          applyThemeDom(next);
+          setTheme(next);
+          return;
+        }
+
+        viewTransitionRef.current = transition;
+
+        transition.finished
+          .catch(() => {})
+          .finally(() => {
+            if (viewTransitionRef.current === transition) {
+              viewTransitionRef.current = null;
+            }
+          });
+
+        transition.ready
+          .then(() => {
+            if (viewTransitionRef.current !== transition) return;
+            try {
+              const anim = document.documentElement.animate(
+                {
+                  clipPath: [
+                    `circle(0px at ${x}px ${y}px)`,
+                    `circle(${endRadius}px at ${x}px ${y}px)`,
+                  ],
+                },
+                {
+                  duration: 380,
+                  easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                  pseudoElement: "::view-transition-new(root)",
+                },
+              );
+              anim.finished.catch(() => {});
+            } catch (e) {
+              /* pseudo-element already torn down by skipTransition */
+            }
+          })
+          .catch(() => {});
+      } else {
+        applyThemeDom(next);
+        setTheme(next);
+      }
+    },
+    [applyThemeDom, notify],
+  );
+
+  const copy = useCallback(
+    (text, label, key, preview) => {
+      try {
+        navigator.clipboard?.writeText(text).catch(() => {});
+      } catch (e) {
+        /* clipboard unavailable */
+      }
+      setCopiedKey(key);
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopiedKey(null);
+      }, 1800);
+      notify(`${label} copied`, preview ?? text, `copy-${key}`);
+    },
+    [notify],
+  );
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      const selection = window.getSelection?.();
+      if (selection && selection.toString().length > 0) return;
+
+      const key = e.key.toLowerCase();
+      if (key === "c") {
+        e.preventDefault();
+        copy(profile.email, "Email", "email");
+        poke("email");
+      } else if (key === "t") {
+        e.preventDefault();
+        toggleTheme();
+      } else if (key === "g") {
+        e.preventDefault();
+        poke("github");
+        window.open("https://github.com/shubhamessier", "_blank", "noopener,noreferrer");
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [copy, toggleTheme]);
 
   useEffect(() => {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -250,23 +510,15 @@ export default function App() {
     };
   }, []);
 
-  const copy = (text, label, key, preview) => {
-    try {
-      navigator.clipboard?.writeText(text).catch(() => {});
-    } catch (e) {
-      /* clipboard unavailable */
-    }
-    setCopiedKey(key);
-    if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
-    copyTimerRef.current = window.setTimeout(() => {
-      setCopiedKey(null);
-    }, 1800);
-    toast(`${label} copied`, { description: preview ?? text });
-  };
-
   return (
     <div className="site">
-      <Toaster position="bottom-right" />
+      <Toaster
+        position="bottom-center"
+        offset={24}
+        mobileOffset={16}
+        visibleToasts={2}
+      />
+      <ProgressiveEdgeBlur scrolled={scrolled} />
 
       <nav className={`nav${scrolled ? " nav-scrolled" : ""}`} aria-label="Primary">
         <div className="wrap nav-inner">
@@ -289,9 +541,9 @@ export default function App() {
 
       <main>
         {/* Experience */}
-        <Section id="work" title="Work">
+        <Section id="work" title="Work" bodyClassName="spotlight-group">
           {experience.map((e, i) => (
-            <div className="entry" key={i} data-testid={`experience-${i}`}>
+            <div className="entry spotlight-item" key={i} data-testid={`experience-${i}`}>
               <div className="entry-head">
                 <div className="entry-title">
                   <span className="entry-role">{e.role}</span>
@@ -303,7 +555,7 @@ export default function App() {
               </div>
               <ul className="entry-points">
                 {e.points.map((p, j) => (
-                  <li key={j}>{p}</li>
+                  <li key={j}>{renderBullet(p)}</li>
                 ))}
               </ul>
             </div>
@@ -406,7 +658,7 @@ export default function App() {
             <div className="micro-label">Achievements</div>
             <ul className="entry-points">
               {education.achievements.map((a, i) => (
-                <li key={i}>{a}</li>
+                <li key={i}>{renderBullet(a)}</li>
               ))}
             </ul>
           </div>
@@ -478,7 +730,7 @@ export default function App() {
                   profile.pgpPublicKey,
                   "PGP key",
                   "pgp",
-                  "Shubham Gaur <shubham.gaur7116@gmail.com>",
+                  "RSA 4096 · 8611 0647 D604 4C19",
                 );
                 poke("pgp");
               }}
@@ -500,8 +752,39 @@ export default function App() {
       </main>
 
       <footer className="footer">
-        <div className="wrap">
+        <div className="wrap footer-inner">
           <p>&copy; 2026 Shubham Gaur, There&apos;s always something more..</p>
+          <div className="kbd-hints">
+            <button
+              type="button"
+              className="kbd-hint kbd-btn"
+              onClick={() => {
+                copy(profile.email, "Email", "email");
+                poke("email");
+              }}
+            >
+              <kbd>C</kbd> Copy email
+            </button>
+            <span className="kbd-sep" aria-hidden="true">&middot;</span>
+            <button
+              type="button"
+              className="kbd-hint kbd-btn"
+              onClick={(e) => toggleTheme(e)}
+              data-testid="theme-toggle"
+            >
+              <kbd>T</kbd> {theme === "dark" ? "Light" : "Dark"}
+            </button>
+            <span className="kbd-sep" aria-hidden="true">&middot;</span>
+            <a
+              href="https://github.com/shubhamessier"
+              target="_blank"
+              rel="noreferrer"
+              className="kbd-hint kbd-btn"
+              onClick={() => poke("github")}
+            >
+              <kbd>G</kbd> GitHub
+            </a>
+          </div>
         </div>
       </footer>
       {SHOW_SITE_PET && <SitePet />}
