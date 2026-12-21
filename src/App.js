@@ -4,11 +4,6 @@ import Lenis from "lenis";
 import { Toaster, toast } from "sonner";
 import SitePet from "@/SitePet";
 import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
-import {
   profile,
   about,
   experience,
@@ -52,10 +47,10 @@ const renderBullet = (text) => {
 };
 
 /* Layered CSS progressive blur masks at top and bottom of viewport */
-const ProgressiveEdgeBlur = ({ scrolled }) => (
+const ProgressiveEdgeBlur = ({ scrolled, atBottom }) => (
   <>
     <div
-      className={`gradient-blur gradient-blur-top${scrolled ? " is-active" : ""}`}
+      className={`progressive-blur progressive-blur-top${scrolled ? " is-active" : ""}`}
       aria-hidden="true"
     >
       <div />
@@ -65,7 +60,10 @@ const ProgressiveEdgeBlur = ({ scrolled }) => (
       <div />
       <div />
     </div>
-    <div className="gradient-blur gradient-blur-bottom" aria-hidden="true">
+    <div
+      className={`progressive-blur progressive-blur-bottom${atBottom ? " is-hidden" : ""}`}
+      aria-hidden="true"
+    >
       <div />
       <div />
       <div />
@@ -88,21 +86,24 @@ const Section = ({ id, title, children, bodyClassName = "" }) => (
   </section>
 );
 
-const Hero = () => (
+const Hero = ({ storyOpen, onStoryOpenChange, onLayoutChange }) => (
   <header className="hero">
     <div className="wrap">
-      <h1 className="hero-title hero-enter hero-enter-1" data-testid="hero-heading">
+      <h1
+        className="hero-title hero-enter hero-enter-lead hero-delay-1"
+        data-testid="hero-heading"
+      >
         <span className="hero-title-line">Hey, I&apos;m Shubham.</span>
         <span className="hero-title-thesis">
           <em>I build systems that move internet capital markets.</em>
         </span>
       </h1>
-      <p className="hero-sub hero-enter hero-enter-2">
+      <p className="hero-sub hero-enter hero-enter-support hero-delay-2">
         Researching execution systems, market microstructure, and on-chain
         infrastructure, and building the open-source tools beneath them.
       </p>
 
-      <div className="hero-cta hero-enter hero-enter-3">
+      <div className="hero-cta hero-enter hero-enter-support hero-delay-3">
         <a
           href="#research"
           className="btn btn-solid"
@@ -131,7 +132,7 @@ const Hero = () => (
         </a>
       </div>
 
-      <div className="hero-panel hero-enter hero-enter-4">
+      <div className="hero-panel hero-enter hero-enter-quiet hero-delay-4">
         <div className="fact">
           <div className="fact-label">Currently</div>
           <div className="fact-value">
@@ -145,127 +146,172 @@ const Hero = () => (
         </div>
       </div>
 
-      <div className="hero-profile hero-enter hero-enter-5">
+      <div className="hero-profile hero-enter hero-enter-quiet hero-delay-5">
         <p className="lead">{about}</p>
       </div>
 
-      <div className="hero-enter hero-enter-5">
-        <LongerStory />
+      <div className="hero-enter hero-enter-quiet hero-delay-6">
+        <LongerStory
+          open={storyOpen}
+          onOpenChange={onStoryOpenChange}
+          onLayoutChange={onLayoutChange}
+        />
       </div>
     </div>
   </header>
 );
 
 /* Collapsible long-form bio - lives inside Profile, not its own section */
-const LongerStory = () => {
-  const [open, setOpen] = useState(false);
-  const handleOpenChange = (next) => {
-    setOpen(next);
+const LongerStory = ({ open, onOpenChange, onLayoutChange }) => {
+  const handleToggle = () => {
+    const next = !open;
+    onOpenChange(next);
     if (next) poke("story");
+    if (onLayoutChange) {
+      window.requestAnimationFrame(onLayoutChange);
+    }
   };
   return (
     <div id="life" className="longer-story">
-      <Collapsible open={open} onOpenChange={handleOpenChange} className="disclosure">
-        <CollapsibleTrigger asChild>
-          <button
-            type="button"
-            className="disclosure-trigger"
-            data-testid="personal-toggle"
-          >
-            <span className="disclosure-title">
-              {open ? "The longer story" : "Read the longer story"}
+      <div className="disclosure" data-state={open ? "open" : "closed"}>
+        <button
+          id="personal-toggle-btn"
+          type="button"
+          className="disclosure-trigger"
+          data-testid="personal-toggle"
+          aria-expanded={open}
+          aria-controls="longer-story-panel"
+          onClick={handleToggle}
+        >
+          <span className="disclosure-title-morph">
+            <span
+              className={`disclosure-title${open ? " is-hidden" : ""}`}
+              aria-hidden={open}
+            >
+              Read the longer story
             </span>
             <span
-              className={`disclosure-sign${open ? " is-open" : ""}`}
-              aria-hidden="true"
+              className={`disclosure-title disclosure-title-alt${open ? " is-active" : ""}`}
+              aria-hidden={!open}
             >
-              +
+              The longer story
             </span>
-          </button>
-        </CollapsibleTrigger>
-        <CollapsibleContent className="collapsible-content">
-          <div className="longer-story-body">
-            {personal.chapters.map((c) => (
-              <div className="chapter" key={c.no}>
-                <h3>{c.title}</h3>
-                {c.body.map((p, i) => (
-                  <p key={i}>{p}</p>
-                ))}
-                {c.books && (
-                  <ul className="booklist">
-                    {c.books.map((b, i) => (
-                      <li key={i}>{b}</li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            ))}
-
-            <div className="chapter">
-              <h3>Timeline</h3>
-              <div className="timeline-list">
-                {personal.timeline.map((t, i) => (
-                  <div className="tl-row" key={i}>
-                    <div className="tl-year">{t.year}</div>
-                    <div className="tl-text">{t.text}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="chapter">
-              <h3>Life</h3>
-              <div className="life-grid">
-                <div className="life-card">
-                  <div className="life-card-label">Hobbies</div>
-                  <div className="life-card-items">
-                    {personal.hobbies.map((h, i) => (
-                      <span className="life-item" key={i}>
-                        <span className="life-mark" aria-hidden="true">{h.icon}</span>
-                        {h.label}
-                      </span>
-                    ))}
-                  </div>
+          </span>
+          <span
+            className={`disclosure-sign${open ? " is-open" : ""}`}
+            aria-hidden="true"
+          >
+            +
+          </span>
+        </button>
+        <div
+          id="longer-story-panel"
+          role="region"
+          aria-labelledby="personal-toggle-btn"
+          data-state={open ? "open" : "closed"}
+          className={`collapsible-content${open ? " is-open" : ""}`}
+          inert={!open}
+          aria-hidden={!open}
+          onTransitionEnd={(e) => {
+            if (e.target === e.currentTarget && onLayoutChange) {
+              onLayoutChange();
+            }
+          }}
+        >
+          <div className="collapsible-inner">
+            <div className="longer-story-body">
+              {personal.chapters.map((c) => (
+                <div className="chapter" key={c.no}>
+                  <h3>{c.title}</h3>
+                  {c.body.map((p, i) => (
+                    <p key={i}>{p}</p>
+                  ))}
+                  {c.books && (
+                    <ul className="booklist">
+                      {c.books.map((b, i) => (
+                        <li key={i}>{b}</li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
-                <div className="life-card">
-                  <div className="life-card-label">To do</div>
-                  <div className="life-card-items">
-                    {personal.todo.map((h, i) => (
-                      <span className="life-item" key={i}>
-                        <span className="life-mark" aria-hidden="true">{h.icon}</span>
-                        {h.label}
-                      </span>
-                    ))}
-                  </div>
+              ))}
+
+              <div className="chapter">
+                <h3>Timeline</h3>
+                <div className="timeline-list">
+                  {personal.timeline.map((t, i) => (
+                    <div className="tl-row" key={i}>
+                      <div className="tl-year">{t.year}</div>
+                      <div className="tl-text">{t.text}</div>
+                    </div>
+                  ))}
                 </div>
-                <div className="life-card life-card-wide">
-                  <div className="life-card-label">To visit</div>
-                  <div className="life-card-items">
-                    {personal.countries.map((c, i) => (
-                      <span className={`life-item${c.visited ? " life-item-visited" : ""}`} key={i}>
-                        <span className="life-mark" aria-hidden="true">{c.flag}</span>
-                        {c.name}
-                        {c.visited && <span className="life-check" title="Already visited">&#10003;</span>}
-                      </span>
-                    ))}
+              </div>
+
+              <div className="chapter">
+                <h3>Life</h3>
+                <div className="life-grid">
+                  <div className="life-card">
+                    <div className="life-card-label">Hobbies</div>
+                    <div className="life-card-items">
+                      {personal.hobbies.map((h, i) => (
+                        <span className="life-item" key={i}>
+                          <span className="life-mark" aria-hidden="true">{h.icon}</span>
+                          {h.label}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="life-card">
+                    <div className="life-card-label">To do</div>
+                    <div className="life-card-items">
+                      {personal.todo.map((h, i) => (
+                        <span className="life-item" key={i}>
+                          <span className="life-mark" aria-hidden="true">{h.icon}</span>
+                          {h.label}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="life-card life-card-wide">
+                    <div className="life-card-label">To visit</div>
+                    <div className="life-card-items">
+                      {personal.countries.map((c, i) => (
+                        <span className={`life-item${c.visited ? " life-item-visited" : ""}`} key={i}>
+                          <span className="life-mark" aria-hidden="true">{c.flag}</span>
+                          {c.name}
+                          {c.visited && <span className="life-check" title="Already visited">&#10003;</span>}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
-        </CollapsibleContent>
-      </Collapsible>
+        </div>
+      </div>
     </div>
   );
 };
 
 export default function App() {
   const [scrolled, setScrolled] = useState(false);
+  const [atBottom, setAtBottom] = useState(false);
+  const [activeSection, setActiveSection] = useState(null);
+  const [storyOpen, setStoryOpen] = useState(false);
   const [copiedKey, setCopiedKey] = useState(null);
   const [theme, setTheme] = useState(getInitialTheme);
   const themeRef = useRef(theme);
+  const storyOpenRef = useRef(storyOpen);
+  const lenisRef = useRef(null);
+  const scrollRafRef = useRef(0);
   const viewTransitionRef = useRef(null);
   const copyTimerRef = useRef(null);
+
+  useEffect(() => {
+    storyOpenRef.current = storyOpen;
+  }, [storyOpen]);
 
   const applyThemeDom = useCallback((nextTheme) => {
     const root = document.documentElement;
@@ -276,10 +322,12 @@ export default function App() {
     } else {
       root.classList.remove("dark");
     }
-    // Force style flush before restoring transitions so colors never smear
+    // Force synchronous style flush, then wait past the painted frame before restoring transitions
     void root.offsetHeight;
     window.requestAnimationFrame(() => {
-      root.classList.remove("theme-switching");
+      window.requestAnimationFrame(() => {
+        root.classList.remove("theme-switching");
+      });
     });
   }, []);
 
@@ -351,19 +399,20 @@ export default function App() {
       const reduceMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
       ).matches;
+      const hasPointerOrigin = Boolean(
+        originEvent &&
+          typeof originEvent.clientX === "number" &&
+          originEvent.detail > 0,
+      );
 
+      // Keyboard-initiated switches swap in one frame; pointer clicks run the origin iris reveal.
       if (
+        hasPointerOrigin &&
         !reduceMotion &&
         typeof document.startViewTransition === "function"
       ) {
-        const x =
-          originEvent && typeof originEvent.clientX === "number"
-            ? originEvent.clientX
-            : window.innerWidth / 2;
-        const y =
-          originEvent && typeof originEvent.clientY === "number"
-            ? originEvent.clientY
-            : 28;
+        const x = originEvent.clientX;
+        const y = originEvent.clientY;
         const endRadius = Math.hypot(
           Math.max(x, window.innerWidth - x),
           Math.max(y, window.innerHeight - y),
@@ -474,6 +523,62 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [copy, toggleTheme]);
 
+  const syncScrollMetrics = useCallback(() => {
+    const y = window.scrollY;
+    const doc = document.documentElement;
+    const nearBottom =
+      window.innerHeight + y >= doc.scrollHeight - 24 && y > 12;
+
+    setScrolled(y > 12);
+    setAtBottom(nearBottom);
+
+    if (y < 100) {
+      setActiveSection(null);
+      return;
+    }
+    if (nearBottom) {
+      setActiveSection("contact");
+      return;
+    }
+
+    const probeLine = 160;
+    const contactEl = document.getElementById("contact");
+    if (contactEl && contactEl.getBoundingClientRect().top <= probeLine) {
+      setActiveSection("contact");
+      return;
+    }
+
+    const researchEl = document.getElementById("research");
+    if (researchEl && researchEl.getBoundingClientRect().top <= probeLine) {
+      setActiveSection("research");
+      return;
+    }
+
+    const workEl = document.getElementById("work");
+    if (workEl && workEl.getBoundingClientRect().top <= probeLine) {
+      setActiveSection("work");
+      return;
+    }
+
+    const lifeEl = document.getElementById("life");
+    if (storyOpenRef.current && lifeEl) {
+      const rect = lifeEl.getBoundingClientRect();
+      if (rect.top <= probeLine && rect.bottom > probeLine) {
+        setActiveSection("life");
+        return;
+      }
+    }
+
+    setActiveSection(null);
+  }, []);
+
+  const handleLayoutChange = useCallback(() => {
+    if (lenisRef.current) {
+      lenisRef.current.resize();
+    }
+    syncScrollMetrics();
+  }, [syncScrollMetrics]);
+
   useEffect(() => {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduceMotion) return undefined;
@@ -489,20 +594,34 @@ export default function App() {
         duration: 1.05,
       },
     });
+    lenisRef.current = lenis;
 
     return () => {
+      lenisRef.current = null;
       lenis.destroy();
     };
   }, []);
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 12);
+    const scheduleSync = () => {
+      if (scrollRafRef.current) return;
+      scrollRafRef.current = window.requestAnimationFrame(() => {
+        scrollRafRef.current = 0;
+        syncScrollMetrics();
+      });
     };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    syncScrollMetrics();
+    window.addEventListener("scroll", scheduleSync, { passive: true });
+    window.addEventListener("resize", scheduleSync, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", scheduleSync);
+      window.removeEventListener("resize", scheduleSync);
+      if (scrollRafRef.current) {
+        window.cancelAnimationFrame(scrollRafRef.current);
+        scrollRafRef.current = 0;
+      }
+    };
+  }, [syncScrollMetrics]);
 
   useEffect(() => {
     return () => {
@@ -518,7 +637,7 @@ export default function App() {
         mobileOffset={16}
         visibleToasts={2}
       />
-      <ProgressiveEdgeBlur scrolled={scrolled} />
+      <ProgressiveEdgeBlur scrolled={scrolled} atBottom={atBottom} />
 
       <nav className={`nav${scrolled ? " nav-scrolled" : ""}`} aria-label="Primary">
         <div className="wrap nav-inner">
@@ -526,17 +645,59 @@ export default function App() {
             <b>SG</b>
           </a>
           <div className="nav-links">
-            <a href="#work" className="nav-link" data-testid="nav-work" onClick={() => poke("work")}>Work</a>
-            <a href="#research" className="nav-link hide-sm" data-testid="nav-research" onClick={() => poke("research")}>Research</a>
-            <a href="#life" className="nav-link" data-testid="nav-life" onClick={() => poke("life")}>Personal</a>
-            <a href="#contact" className="nav-link" data-testid="nav-contact" onClick={() => poke("contact")}>Contact</a>
+            <a
+              href="#work"
+              className={`nav-link${activeSection === "work" ? " is-current" : ""}`}
+              aria-current={activeSection === "work" ? "true" : undefined}
+              data-testid="nav-work"
+              onClick={() => poke("work")}
+            >
+              Work
+            </a>
+            <a
+              href="#research"
+              className={`nav-link hide-sm${activeSection === "research" ? " is-current" : ""}`}
+              aria-current={activeSection === "research" ? "true" : undefined}
+              data-testid="nav-research"
+              onClick={() => poke("research")}
+            >
+              Research
+            </a>
+            <a
+              href="#life"
+              className={`nav-link${activeSection === "life" ? " is-current" : ""}`}
+              aria-current={activeSection === "life" ? "true" : undefined}
+              data-testid="nav-life"
+              onClick={() => {
+                if (!storyOpen) {
+                  setStoryOpen(true);
+                  window.requestAnimationFrame(handleLayoutChange);
+                }
+                poke("life");
+              }}
+            >
+              Personal
+            </a>
+            <a
+              href="#contact"
+              className={`nav-link${activeSection === "contact" ? " is-current" : ""}`}
+              aria-current={activeSection === "contact" ? "true" : undefined}
+              data-testid="nav-contact"
+              onClick={() => poke("contact")}
+            >
+              Contact
+            </a>
           </div>
         </div>
       </nav>
 
       <div id="top" />
       <div className="opening">
-        <Hero />
+        <Hero
+          storyOpen={storyOpen}
+          onStoryOpenChange={setStoryOpen}
+          onLayoutChange={handleLayoutChange}
+        />
       </div>
 
       <main>
@@ -563,9 +724,9 @@ export default function App() {
         </Section>
 
         {/* Selected Projects */}
-        <Section id="research" title="Selected Projects">
+        <Section id="research" title="Selected Projects" bodyClassName="spotlight-group">
           {projects.map((p, i) => (
-            <div className="work-item" key={i} data-testid={`project-${i}`}>
+            <div className="work-item spotlight-item" key={i} data-testid={`project-${i}`}>
               <div className="work-title">
                 {p.href ? (
                   <a
@@ -593,9 +754,9 @@ export default function App() {
         </Section>
 
         {/* Open Source */}
-        <Section id="open-source" title="Open Source">
+        <Section id="open-source" title="Open Source" bodyClassName="spotlight-group">
           {openSource.map((p, i) => (
-            <div className="work-item" key={i} data-testid={`oss-${i}`}>
+            <div className="work-item spotlight-item" key={i} data-testid={`oss-${i}`}>
               <div className="work-title">
                 {p.href ? (
                   <a

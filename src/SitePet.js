@@ -182,12 +182,12 @@ const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 const SitePet = () => {
   const [mode, setMode] = useState("idle");
   const [frame, setFrame] = useState(0);
-  const [x, setX] = useState(24);
   const [dir, setDir] = useState(1);
   const [line, setLine] = useState("");
   const [typed, setTyped] = useState("");
   const [open, setOpen] = useState(false);
 
+  const petElRef = useRef(null);
   const modeRef = useRef("idle");
   const frameRef = useRef(0);
   const animTimer = useRef(null);
@@ -249,6 +249,13 @@ const SitePet = () => {
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     reduceRef.current = reduce.matches;
+    const onReduceChange = (e) => {
+      reduceRef.current = e.matches;
+      if (e.matches && (modeRef.current === "walk" || modeRef.current === "run")) {
+        setModeSafe("idle");
+      }
+    };
+    reduce.addEventListener("change", onReduceChange);
 
     const greetId = window.setTimeout(() => {
       say("greet", 3800);
@@ -350,20 +357,26 @@ const SitePet = () => {
         const delta = dest - cur;
         if (Math.abs(delta) < 1.2) {
           xRef.current = dest;
-          setX(dest);
+          if (petElRef.current) {
+            petElRef.current.style.transform = `translate3d(${dest}px, -50%, 0)`;
+          }
           setModeSafe("idle");
           lastAction.current = Date.now();
         } else {
           const sign = delta > 0 ? 1 : -1;
-          dirRef.current = sign;
-          setDir(sign);
+          if (sign !== dirRef.current) {
+            dirRef.current = sign;
+            setDir(sign);
+          }
           const next = clamp(
             cur + sign * moveSpeedRef.current * dt,
             16,
             maxX,
           );
           xRef.current = next;
-          setX(next);
+          if (petElRef.current) {
+            petElRef.current.style.transform = `translate3d(${next}px, -50%, 0)`;
+          }
         }
       } else if (modeRef.current === "idle" && !reduceRef.current) {
         const idleFor = Date.now() - lastAction.current;
@@ -402,6 +415,7 @@ const SitePet = () => {
     return () => {
       window.clearTimeout(greetId);
       window.cancelAnimationFrame(raf);
+      reduce.removeEventListener("change", onReduceChange);
       window.removeEventListener("sitepet:react", onReact);
       document.removeEventListener("visibilitychange", onVisibility);
       if (sectionObserver) sectionObserver.disconnect();
@@ -436,7 +450,11 @@ const SitePet = () => {
   const bgY = -anim.y * SCALE;
 
   return (
-    <div className="site-pet" style={{ left: x }}>
+    <div
+      ref={petElRef}
+      className="site-pet"
+      style={{ transform: `translate3d(${xRef.current}px, -50%, 0)` }}
+    >
       {open ? (
         <div className="site-pet-box" role="status">
           <div className="site-pet-box-inner">
