@@ -247,6 +247,14 @@ const SitePet = () => {
   }, [open, line, typed]);
 
   useEffect(() => {
+    if (!document.getElementById("vt323-dev-font")) {
+      const link = document.createElement("link");
+      link.id = "vt323-dev-font";
+      link.rel = "stylesheet";
+      link.href = "https://fonts.googleapis.com/css2?family=VT323&display=swap";
+      document.head.appendChild(link);
+    }
+
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     reduceRef.current = reduce.matches;
     const onReduceChange = (e) => {
@@ -455,8 +463,11 @@ const SitePet = () => {
       className="site-pet"
       style={{ transform: `translate3d(${xRef.current}px, -50%, 0)` }}
     >
+      <span className="sr-only" role="status" aria-live="polite">
+        {open ? line : ""}
+      </span>
       {open ? (
-        <div className="site-pet-box" role="status">
+        <div className="site-pet-box" aria-hidden="true">
           <div className="site-pet-box-inner">
             {typed}
             {typed.length < line.length ? (

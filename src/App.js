@@ -3,6 +3,7 @@ import "@/App.css";
 import Lenis from "lenis";
 import { Toaster, toast } from "sonner";
 import SitePet from "@/SitePet";
+import ContactChat from "@/ContactChat";
 import {
   profile,
   about,
@@ -322,6 +323,10 @@ export default function App() {
     } else {
       root.classList.remove("dark");
     }
+    const meta = document.getElementById("theme-color-meta");
+    if (meta) {
+      meta.setAttribute("content", nextTheme === "dark" ? "#0c0c0b" : "#ffffff");
+    }
     // Force synchronous style flush, then wait past the painted frame before restoring transitions
     void root.offsetHeight;
     window.requestAnimationFrame(() => {
@@ -631,6 +636,9 @@ export default function App() {
 
   return (
     <div className="site">
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
       <Toaster
         position="bottom-center"
         offset={24}
@@ -700,7 +708,7 @@ export default function App() {
         />
       </div>
 
-      <main>
+      <main id="main-content">
         {/* Experience */}
         <Section id="work" title="Work" bodyClassName="spotlight-group">
           {experience.map((e, i) => (
@@ -828,6 +836,16 @@ export default function App() {
         {/* Contact */}
         <Section id="contact" title="Let's work together">
           <p className="lead">{contactClosing}</p>
+
+          <ContactChat
+            email={profile.email}
+            xUrl="https://x.com/0xshubhamgaur"
+            onCopyEmail={() => {
+              copy(profile.email, "Email", "email");
+              poke("email");
+            }}
+            onInteract={() => poke("contact")}
+          />
 
           <div className="connect-list">
             {connect.map((c, i) => (

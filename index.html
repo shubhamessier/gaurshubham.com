@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" id="theme-color-meta" />
+    <script>
+      (function () {
+        var t = "light";
+        try {
+          var s = window.localStorage.getItem("sg-theme");
+          if (s === "dark" || s === "light") t = s;
+        } catch (e) {}
+        var r = document.documentElement;
+        r.setAttribute("data-theme", t);
+        if (t === "dark") {
+          r.classList.add("dark");
+        } else {
+          r.classList.remove("dark");
+        }
+        var m = document.getElementById("theme-color-meta");
+        if (m) m.setAttribute("content", t === "dark" ? "#0c0c0b" : "#ffffff");
+      })();
+    </script>
+    <meta
+      name="description"
+      content="I research markets across digital assets, energy, and emerging financial instruments. My work spans MEV, arbitrage, perpetuals, and compute markets, with a focus on market structure, pricing, liquidity, and execution."
+    />
+    <meta name="author" content="Shubham Gaur" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://gaurshubham.com/" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM Profile" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content="Shubham Gaur · Quantitative Research & Systems" />
+    <meta
+      property="og:description"
+      content="I research markets across digital assets, energy, and emerging financial instruments. My work spans MEV, arbitrage, perpetuals, and compute markets, with a focus on market structure, pricing, liquidity, and execution."
+    />
+    <meta property="og:url" content="https://gaurshubham.com/" />
+    <meta property="og:site_name" content="Shubham Gaur" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://gaurshubham.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Shubham Gaur: I build systems that move internet capital markets."
+    />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@0xshubhamgaur" />
+    <meta name="twitter:creator" content="@0xshubhamgaur" />
+    <meta name="twitter:title" content="Shubham Gaur · Quantitative Research & Systems" />
+    <meta
+      name="twitter:description"
+      content="I research markets across digital assets, energy, and emerging financial instruments. My work spans MEV, arbitrage, perpetuals, and compute markets, with a focus on market structure, pricing, liquidity, and execution."
+    />
+    <meta name="twitter:image" content="https://gaurshubham.com/og-image.png" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..600;1,14..32,400..500&display=swap"
+      rel="stylesheet"
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Shubham Gaur",
+        "url": "https://gaurshubham.com/",
+        "jobTitle": "Quantitative Researcher",
+        "description": "Quantitative Researcher specializing in Solana market microstructure, execution systems, and on-chain data analysis.",
+        "worksFor": {
+          "@type": "Organization",
+          "name": "Astralane"
+        },
+        "alumniOf": {
+          "@type": "CollegeOrUniversity",
+          "name": "MBM University, Jodhpur"
+        },
+        "areaServed": ["United States", "United Kingdom", "Europe", "Singapore"],
+        "sameAs": [
+          "https://github.com/shubhamessier",
+          "https://linkedin.com/in/shubhamgaur10",
+          "https://x.com/0xshubhamgaur"
+        ]
+      }
+    </script>
+    <title>Shubham Gaur · Quantitative Research</title>
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/index.js"></script>
+  </body>
+</html>
